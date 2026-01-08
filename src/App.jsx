@@ -1,0 +1,19 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import ShopMenu from './pages/ShopMenu';
+import Cart from './pages/Cart';
+import OrderStatus from './pages/OrderStatus';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<ShopMenu />} />
+        <Route path="/shop/:shopId" element={<ShopMenu />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/order-status" element={<OrderStatus />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
