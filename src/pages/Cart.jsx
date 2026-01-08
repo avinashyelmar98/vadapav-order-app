@@ -71,14 +71,34 @@ export default function Cart() {
       return;
     }
 
-    // IMPORTANT: Save cart to localStorage
+    // Create order object
+    const orderTime = new Date().toLocaleString();
+    const orderId = 'ORD-' + Date.now();
+
+    const items = Object.entries(cart).map(([itemId, qty]) => {
+      const item = menuItems.find(i => i.id === parseInt(itemId));
+      return item ? { ...item, quantity: qty } : null;
+    }).filter(Boolean);
+
+    const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+    const newOrder = {
+      orderId: orderId,
+      items: items,
+      total: total,
+      status: 'PENDING',
+      paymentStatus: 'PENDING',
+      orderTime: orderTime
+    };
+
+    // Save order to localStorage
+    localStorage.setItem('lastOrder', JSON.stringify(newOrder));
+
+    // Save cart to localStorage (ensure it's saved)
     localStorage.setItem('cart', JSON.stringify(cart));
 
-    // Clear lastOrder to ensure new order is created
-    localStorage.removeItem('lastOrder');
-
-    // Navigate to order status page
-    window.location.href = '/order-status';
+    // Navigate to payment page
+    window.location.href = '/payment';
   };
 
   const handleBackToMenu = () => {
