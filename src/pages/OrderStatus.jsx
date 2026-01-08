@@ -13,10 +13,12 @@ export default function OrderStatus() {
 
   useEffect(() => {
     const savedCart = localStorage.getItem('cart');
+    const lastOrder = localStorage.getItem('lastOrder');
     const orderTime = new Date().toLocaleString();
     const orderId = 'ORD-' + Date.now();
 
-    if (savedCart) {
+    if (savedCart && !lastOrder) {
+      // Only create new order if there's a cart and NO existing order
       const cart = JSON.parse(savedCart);
       const items = Object.entries(cart).map(([itemId, qty]) => {
         const item = menuItems.find(i => i.id === parseInt(itemId));
@@ -35,14 +37,26 @@ export default function OrderStatus() {
 
       setOrder(newOrder);
       localStorage.setItem('lastOrder', JSON.stringify(newOrder));
-    } else {
-      const lastOrder = localStorage.getItem('lastOrder');
-      if (lastOrder) {
-        setOrder(JSON.parse(lastOrder));
+
+      // Save to order history ONLY ONCE
+      const orderHistory = localStorage.getItem('orderHistory');
+      let historyArray = orderHistory ? JSON.parse(orderHistory) : [];
+
+      // Check if order already exists (prevent duplicates)
+      const orderExists = historyArray.some(o => o.orderId === orderId);
+      if (!orderExists) {
+        historyArray.push(newOrder);
+        localStorage.setItem('orderHistory', JSON.stringify(historyArray));
       }
+
+      // Clear cart after saving
+      localStorage.removeItem('cart');
+    } else if (lastOrder) {
+      // Load existing order
+      setOrder(JSON.parse(lastOrder));
     }
 
-    // Auto status update (demo - simulates backend updates)
+    // Auto status update (demo)
     const statusFlow = ['PREPARING', 'READY', 'DELIVERED'];
     let currentIndex = 0;
 
@@ -53,6 +67,18 @@ export default function OrderStatus() {
           if (prev) {
             const updated = { ...prev, status: statusFlow[currentIndex] };
             localStorage.setItem('lastOrder', JSON.stringify(updated));
+
+            // Update status in history too
+            const orderHistory = localStorage.getItem('orderHistory');
+            if (orderHistory) {
+              let historyArray = JSON.parse(orderHistory);
+              const orderIndex = historyArray.findIndex(o => o.orderId === prev.orderId);
+              if (orderIndex !== -1) {
+                historyArray[orderIndex].status = statusFlow[currentIndex];
+                localStorage.setItem('orderHistory', JSON.stringify(historyArray));
+              }
+            }
+
             return updated;
           }
           return prev;
@@ -229,7 +255,14 @@ export default function OrderStatus() {
             </div>
           </div>
         </div>
-
+        {/* View History Button */}
+        <button
+          onClick={() => window.location.href = '/order-history'}
+          className="w-full py-4 bg-white border-2 border-orange-500 text-orange-500 rounded-lg font-bold hover:bg-orange-50 transition-colors flex items-center justify-center gap-2 mb-3"
+        >
+          <span>📋</span>
+          View Order History
+        </button>
         {/* Back Button */}
         <button
           onClick={handleBackToMenu}

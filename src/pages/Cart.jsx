@@ -66,14 +66,20 @@ export default function Cart() {
   };
 
   const handlePlaceOrder = () => {
-  if (getTotalItems() === 0) {
-    alert('Your cart is empty!');
-    return;
-  }
-  
-  // Navigate to order status page
-  window.location.href = '/order-status';
-};
+    if (getTotalItems() === 0) {
+      alert('Your cart is empty!');
+      return;
+    }
+
+    // IMPORTANT: Save cart to localStorage
+    localStorage.setItem('cart', JSON.stringify(cart));
+
+    // Clear lastOrder to ensure new order is created
+    localStorage.removeItem('lastOrder');
+
+    // Navigate to order status page
+    window.location.href = '/order-status';
+  };
 
   const handleBackToMenu = () => {
     window.location.href = '/';
